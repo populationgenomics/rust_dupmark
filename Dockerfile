@@ -17,7 +17,7 @@ RUN apt-get update && apt-get install -y \
     && rm -rf /var/lib/apt/lists/*
 
 # Set our working directory
-WORKDIR /usr/src/dupmark
+WORKDIR /dupmark
 
 # Copy the actual source code into the container
 # If this was a massive project we would copy Cargo.toml/Cargo.lock and 
@@ -43,14 +43,9 @@ RUN apt-get update && apt-get install -y \
     libcurl4 \
     && rm -rf /var/lib/apt/lists/*
 
-# Create a non-root user to run the tool safely
-RUN useradd -m dupuser
-USER dupuser
-WORKDIR /home/dupuser
+WORKDIR /dupmark
 
 # Copy the compiled executable from the builder stage
-COPY --from=builder /usr/src/dupmark/target/release/dupmark /usr/local/bin/dupmark
+COPY --from=builder /dupmark/target/release/dupmark /usr/local/bin/dupmark
 
-# Tell Docker what command to run by default when a container is started
-ENTRYPOINT ["dupmark"]
-CMD ["--help"]
+RUN dupmark --help
